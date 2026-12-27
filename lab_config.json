@@ -1,0 +1,175 @@
+{
+  "database": "data/health.sqlite3",
+  "lab_dir": "data/生化检查",
+  "same_day": [
+    "source_path",
+    "item_index"
+  ],
+  "engine": {
+    "python": "data/.lab-venv/bin/python",
+    "versions": {
+      "mirobody": "1.6.6",
+      "numpy": "2.5.5",
+      "loinc": "loinc-2.83+2026.12.15-ec3372e434ed"
+    }
+  },
+  "aliases": {
+    "血红蛋白浓度": "血红蛋白",
+    "平均血小板体积": "血小板平均体积",
+    "血红蛋白量": "血红蛋白",
+    "红细胞比积": "红细胞压积",
+    "血沉": "红细胞沉降率",
+    "C－反应蛋白": "C-反应蛋白",
+    "C‐反应蛋白": "C-反应蛋白",
+    "超敏C－反应蛋白": "超敏C-反应蛋白",
+    "超敏C‐反应蛋白": "超敏C-反应蛋白"
+  },
+  "unit_aliases": {
+    "x10^9/L": "10^9/L",
+    "x10^12/L": "10^12/L",
+    "fl": "fL",
+    "mL/(min×1.73m²)": "mL/min/1.73m²"
+  },
+  "conversions": {
+    "红细胞压积": {
+      "%": {
+        "to": "L/L",
+        "factor": "0.01"
+      }
+    }
+  },
+  "dimensionless": [
+    "白蛋白/球蛋白比值",
+    "尿比重",
+    "尿pH"
+  ],
+  "exclusions": [
+    {
+      "report_id": "20260824-101453-urine",
+      "name": "尿比重",
+      "value": "6.0",
+      "reason": "OCR 错位，保留原项目，不作尿比重或尿 pH 趋势"
+    }
+  ],
+  "candidate_review": {
+    "25-羟基维生素D": {
+      "1989-3": "候选限定 D3，原项目未限定 D3"
+    },
+    "维生素A": {
+      "17527-3": "原项目未注明游离视黄醇"
+    },
+    "维生素K": {
+      "9622-2": "原项目未注明维生素 K1"
+    },
+    "维生素E": {
+      "11038-7": "原项目未注明 β 与 γ 生育酚之和"
+    },
+    "肾小球滤过率": {
+      "48642-3": "候选限定算法和 1.73 m²，仍按报告单位分组"
+    },
+    "C-反应蛋白": {
+      "1988-5": "引擎趋势组包含超敏项目，按普通 CRP 单独统计"
+    },
+    "超敏C-反应蛋白": {
+      "30522-7": "引擎趋势组包含普通项目，按超敏 CRP 单独统计"
+    }
+  },
+  "metrics": {
+    "全血铜": {"key": "whole_blood_copper", "units": ["μmol/L"]},
+    "全血锌": {"key": "whole_blood_zinc", "units": ["μmol/L"]},
+    "全血钙": {"key": "whole_blood_calcium", "units": ["mmol/L"]},
+    "全血镁": {"key": "whole_blood_magnesium", "units": ["mmol/L"]},
+    "全血铁": {"key": "whole_blood_iron", "units": ["mmol/L"]},
+    "维生素A": {"key": "vitamin_a", "units": ["ng/mL"]},
+    "维生素B1": {"key": "vitamin_b1", "units": ["ng/mL"]},
+    "维生素B2": {"key": "vitamin_b2", "units": ["ng/mL"]},
+    "维生素B9": {"key": "vitamin_b9", "units": ["ng/mL"]},
+    "25-羟基维生素D": {"key": "vitamin_d", "units": ["ng/mL"]},
+    "25-羟基维生素D2": {"key": "vitamin_d2", "units": ["ng/mL"]},
+    "25-羟基维生素D3": {"key": "vitamin_d3", "units": ["ng/mL"]},
+    "维生素K": {"key": "vitamin_k", "units": ["ng/mL"]},
+    "维生素E": {"key": "vitamin_e", "units": ["μg/mL"]},
+    "总蛋白": {"key": "total_protein", "units": ["g/L"]},
+    "白蛋白": {"key": "albumin", "units": ["g/L"]},
+    "球蛋白": {"key": "globulin", "units": ["g/L"]},
+    "白蛋白/球蛋白比值": {"key": "ag_ratio", "units": []},
+    "总胆红素": {"key": "total_bilirubin", "units": ["μmol/L"]},
+    "直接胆红素": {"key": "direct_bilirubin", "units": ["μmol/L"]},
+    "间接胆红素": {"key": "indirect_bilirubin", "units": ["μmol/L"]},
+    "丙氨酸氨基转移酶": {"key": "alt", "units": ["U/L"]},
+    "天冬氨酸氨基转移酶": {"key": "ast", "units": ["U/L"]},
+    "γ-谷氨酰转肽酶": {"key": "ggt", "units": ["U/L"]},
+    "碱性磷酸酶": {"key": "alp", "units": ["U/L"]},
+    "C-反应蛋白": {"key": "crp", "units": ["mg/L"]},
+    "肌酐": {"key": "creatinine", "units": ["μmol/L"]},
+    "肾小球滤过率": {"key": "gfr", "units": ["mL/min", "mL/min/1.73m²"]},
+    "尿素": {"key": "urea", "units": ["mmol/L"]},
+    "尿酸": {"key": "uric_acid", "units": ["μmol/L"]},
+    "钾": {"key": "potassium", "units": ["mmol/L"]},
+    "钠": {"key": "sodium", "units": ["mmol/L"]},
+    "氯": {"key": "chloride", "units": ["mmol/L"]},
+    "钙": {"key": "calcium", "units": ["mmol/L"]},
+    "镁": {"key": "magnesium", "units": ["mmol/L"]},
+    "磷": {"key": "phosphate", "units": ["mmol/L"]},
+    "红细胞沉降率": {"key": "esr", "units": ["mm/h"]},
+    "尿液颜色": {"key": "urine_color", "units": []},
+    "浊度": {"key": "urine_turbidity", "units": []},
+    "尿亚硝酸盐": {"key": "urine_nitrite", "units": []},
+    "尿葡萄糖": {"key": "urine_glucose", "units": ["mmol/L"]},
+    "尿蛋白": {"key": "urine_protein", "units": ["g/L"]},
+    "尿比重": {"key": "urine_sg", "units": []},
+    "尿胆红素": {"key": "urine_bilirubin", "units": ["μmol/L"]},
+    "尿酮体": {"key": "urine_ketones", "units": ["mmol/L"]},
+    "尿pH": {"key": "urine_ph", "units": []},
+    "尿胆原": {"key": "urine_urobilinogen", "units": ["μmol/L"]},
+    "尿潜血": {"key": "urine_occult_blood", "units": ["Ery/μL"]},
+    "尿白细胞酯酶": {"key": "urine_leukocyte_esterase", "units": ["LEU/μL"]},
+    "尿白细胞": {"key": "urine_wbc", "units": ["/μL"]},
+    "尿红细胞": {"key": "urine_rbc", "units": ["/μL"]},
+    "尿鳞状上皮细胞": {"key": "urine_squamous_epithelium", "units": ["/μL"]},
+    "尿非鳞状上皮细胞": {"key": "urine_non_squamous_epithelium", "units": ["/μL"]},
+    "尿粘液丝": {"key": "urine_mucus", "units": ["/μL"]},
+    "尿草酸钙结晶": {"key": "urine_calcium_oxalate_crystals", "units": ["/μL"]},
+    "尿酸结晶": {"key": "urine_uric_acid_crystals", "units": ["/μL"]},
+    "尿磷酸铵镁结晶": {"key": "urine_struvite_crystals", "units": ["/μL"]},
+    "管型": {"key": "urine_casts", "units": ["/μL"]},
+    "葡萄糖": {"key": "glucose", "units": ["mmol/L"]},
+    "血红蛋白": {"key": "hemoglobin", "units": ["g/L"]},
+    "红细胞计数": {"key": "rbc", "units": ["10^12/L"]},
+    "红细胞压积": {"key": "hct", "units": ["L/L"]},
+    "平均红细胞体积": {"key": "mcv", "units": ["fL"]},
+    "平均红细胞血红蛋白量": {"key": "mch", "units": ["pg"]},
+    "平均红细胞血红蛋白浓度": {"key": "mchc", "units": ["g/L"]},
+    "红细胞分布宽度": {"key": "rdw", "units": ["%"]},
+    "白细胞计数": {"key": "wbc", "units": ["10^9/L"]},
+    "中性粒细胞绝对值": {"key": "neutrophils", "units": ["10^9/L"]},
+    "淋巴细胞绝对值": {"key": "lymphocytes", "units": ["10^9/L"]},
+    "单核细胞绝对值": {"key": "monocytes", "units": ["10^9/L"]},
+    "嗜酸性粒细胞绝对值": {"key": "eosinophils", "units": ["10^9/L"]},
+    "嗜碱性粒细胞绝对值": {"key": "basophils", "units": ["10^9/L"]},
+    "中性粒细胞百分比": {"key": "neutrophils_pct", "units": ["%"]},
+    "淋巴细胞百分比": {"key": "lymphocytes_pct", "units": ["%"]},
+    "单核细胞百分比": {"key": "monocytes_pct", "units": ["%"]},
+    "嗜酸性粒细胞百分比": {"key": "eosinophils_pct", "units": ["%"]},
+    "嗜碱性粒细胞百分比": {"key": "basophils_pct", "units": ["%"]},
+    "血小板计数": {"key": "platelets", "units": ["10^9/L"]},
+    "血小板压积": {"key": "plateletcrit", "units": ["%"]},
+    "血小板平均体积": {"key": "mpv", "units": ["fL"]},
+    "眼压-右眼(R)": {"key": "iop_right", "units": ["mmHg"]},
+    "眼压-左眼(L)": {"key": "iop_left", "units": ["mmHg"]},
+    "眼压平均值-右眼": {"key": "iop_mean_right", "units": ["mmHg"]},
+    "眼压平均值-左眼": {"key": "iop_mean_left", "units": ["mmHg"]},
+    "RBC分布宽度(SD)": {"key": "rdw_sd", "units": ["fL"]},
+    "血小板分布宽度": {"key": "pdw", "units": ["fL"]},
+    "大血小板比率": {"key": "large_platelet_ratio", "units": ["%"]},
+    "超敏C-反应蛋白": {"key": "hs_crp", "units": ["mg/L"]},
+    "血清淀粉样蛋白A": {"key": "saa", "units": ["mg/L"]},
+    "铁蛋白": {"key": "ferritin", "units": ["ug/L"]},
+    "血清铁": {"key": "serum_iron", "units": ["μmol/L"]},
+    "转铁蛋白": {"key": "transferrin", "units": ["g/L"]},
+    "结合珠蛋白": {"key": "haptoglobin", "units": ["g/L"]},
+    "维生素B12": {"key": "vitamin_b12", "units": ["pmol/L"]},
+    "总胆汁酸": {"key": "total_bile_acids", "units": ["μmol/L"]},
+    "胆碱酯酶": {"key": "cholinesterase", "units": ["U/L"]}
+  }
+}
