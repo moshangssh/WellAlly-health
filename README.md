@@ -1,191 +1,55 @@
-# Claude-Ally-Health - Personal Health Information System
+# HealthBase 个人健康档案
 
-[![English](https://img.shields.io/badge/lang-English-blue.svg)](README.md)
-[![中文](https://img.shields.io/badge/lang-中文-red.svg)](README.zh-CN.md)
+本目录保存个人档案和化验查询工具。日常归档、跨报告分析和复诊准备由健康助手完成。可直接说“查上次血沉”“比较最近两次化验和症状”或“帮我准备风湿免疫科复诊”。分析仅供参考，请以医生意见为准。
 
-[![GitHub stars](https://img.shields.io/github/stars/huifer/Claude-Ally-Health?style=social)](https://github.com/huifer/Claude-Ally-Health)
-[![GitHub forks](https://img.shields.io/github/forks/huifer/Claude-Ally-Health?style=social)](https://github.com/huifer/Claude-Ally-Health)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Star History Chart](https://api.star-history.com/svg?repos=huifer/Claude-Ally-Health&type=date&legend=top-left)](https://www.star-history.com/#huifer/Claude-Ally-Health&type=date&legend=top-left)
+## 从哪里开始
 
-A file-based personal health data management system using Claude Code CLI tools for data management.
+- 助手位于 `/home/xdd/assistants/health`。入口是该工作区的 `.dsh/skills/healthbase/SKILL.md`，字段和转录规则见同目录的 `references/`。涉及安排和跨技能事项时按 `.dsh/skills/health-workflow.md` 交接。
+- 以助手根 `config.json` 的 `healthbase.project_path` 定位档案，当前为 `/home/xdd/HealthBase`。下文命令在档案根执行。化验目录、数据库、离线解释器和单位规则读 [lab_config.json](lab_config.json)。
+- `data/` 保存原始记录、原图、用药日志及可重建的化验查询库。全局索引的 `records`、`symptom_records`、`medication_logs` 分别定位检查、症状和剂次。索引路径相对数据目录，图片路径相对记录 JSON。保留历史字段和多图引用。
+- `报告单/` 保留原始材料，`output/` 保留历史输出。请勿上传个人档案。Git 不跟踪 `data/`，不能靠还原代码恢复医疗数据。
+- 药品和实际用药以主数据及日志为准。口服和注射计划由助手配置指定的两份提醒文件维护。预计日期、实际注射和暂缓依据分别核对。
 
-**GitHub**: https://github.com/huifer/Claude-Ally-Health
+## 只读查化验
 
-> **⚠️ Disclaimer**: This project is NOT affiliated with, endorsed by, or associated with [Anthropic](https://www.anthropic.com/) or [Claude.ai](https://claude.ai/). This is an independent open-source project developed by [WellAlly Tech](https://www.wellally.tech/).
->
-> **📝 Note**: This project uses GLM's `mcp__4_5v_mcp__analyze_image` for image recognition.
+在档案根一次读取所需指标，退出只读事务后再分析。以下示例使用当前配置的规则文件。
 
-## Project Developer
-
-This project is developed and maintained by [WellAlly Tech](https://www.wellally.tech/).
-
-## System Features
-
-- 📁 Pure file-based storage, no database required
-- 🖼️ Intelligent medical report image recognition
-- 📊 Automatic biochemical test data and reference range extraction
-- 🔍 Structured medical imaging data extraction
-- 🔪 Surgical history and implant management
-- 📋 Structured discharge summary storage
-- 👨‍⚕️ Multi-Disciplinary Team (MDT) consultation system
-- 🔬 13 medical specialist intelligent analysis
-- ☢️ Medical radiation dose tracking and management
-- 💊 **Intelligent drug interaction detection** (New)
-- 🚨 **Five-level severity warning system** (A/B/C/D/X)
-- 👤 User basic profile management
-- 💾 Local storage, completely private data
-- 🚀 Claude Code command operations, no programming required
-
-## Directory Structure
-
-```
-my-his/
-├── .claude/
-│   ├── commands/
-│   │   ├── save-report.md    # Save medical report command
-│   │   ├── query.md          # Query records command
-│   │   ├── profile.md        # User profile settings command
-│   │   ├── radiation.md      # Radiation exposure management command
-│   │   ├── surgery.md        # Surgery history record command
-│   │   ├── discharge.md      # Discharge summary management command
-│   │   ├── medication.md     # Medication record management command
-│   │   ├── interaction.md    # Drug interaction detection command
-│   │   ├── consult.md        # Multi-disciplinary consultation command
-│   │   └── specialist.md     # Single specialist consultation command
-│   └── specialists/
-│       ├── cardiology.md            # Cardiology specialist Skill
-│       ├── endocrinology.md         # Endocrinology specialist Skill
-│       ├── gastroenterology.md      # Gastroenterology specialist Skill
-│       ├── nephrology.md            # Nephrology specialist Skill
-│       ├── hematology.md            # Hematology specialist Skill
-│       ├── respiratory.md           # Respiratory medicine specialist Skill
-│       ├── neurology.md             # Neurology specialist Skill
-│       ├── oncology.md              # Oncology specialist Skill
-│       ├── general.md               # General practice specialist Skill
-│       └── consultation-coordinator.md # Consultation coordinator
-├── data/
-│   ├── profile.json          # User basic profile
-│   ├── radiation-records.json # Radiation exposure records
-│   ├── allergies.json        # Allergy history records
-│   ├── interactions/         # Drug interaction database
-│   │   ├── interaction-db.json      # Interaction rules main database
-│   │   └── interaction-logs/        # Check history records
-│   ├── medications/          # Medication record data
-│   ├── 生化检查/             # Biochemical test data
-│   │   └── YYYY-MM/
-│   │       └── YYYY-MM-DD_test_name.json
-│   ├── 影像检查/             # Medical imaging data
-│   │   └── YYYY-MM/
-│   │       ├── YYYY-MM-DD_test_name_body_part.json
-│   │       └── images/       # Original image backup
-│   ├── 手术记录/             # Surgery history data
-│   │   └── YYYY-MM/
-│   │       └── YYYY-MM-DD_surgery_name.json
-│   ├── 出院小结/             # Discharge summary data
-│   │   └── YYYY-MM/
-│   │       └── YYYY-MM-DD_main_diagnosis.json
-│   └── index.json            # Global index file
-└── README.md
-```
-
-## Quick Navigation
-
-- 📖 [Complete User Guide](docs/user-guide.md) (Chinese) | [docs/user-guide.en.md](docs/user-guide.en.md) (English) - Detailed command usage instructions and examples
-- 📋 [Data Structure Specification](docs/data-structures.md) (Chinese) | [docs/data-structures.en.md](docs/data-structures.en.md) (English) - JSON data format and field descriptions
-- 🔧 [Technical Implementation Details](docs/technical-details.md) (Chinese) - System architecture and technical details
-- ⚠️ [Safety Guidelines and Usage Limitations](docs/safety-guidelines.md) (Chinese) - Safety principles and disclaimer
-
-## Quick Start
-
-1. Ensure Claude Code is installed
-2. Open Claude Code in the current directory
-3. First-time setup: `/profile set 175 70 1990-01-01`
-4. Save first report: `/save-report /path/to/image.jpg`
-5. Record radiation: `/radiation add CT chest`
-6. Record surgery: `/surgery Gallbladder removal surgery in August last year due to gallstones`
-7. Save discharge summary: `/discharge @医疗报告/出院小结.jpg`
-8. Query all records: `/query all`
-9. Start MDT consultation: `/consult`
-
-## Data Privacy
-
-- All data stored on local filesystem
-- No uploads to any cloud services
-- No external database dependencies
-- Completely private management
-
-## Core Commands Overview
-
-| Command | Function | Description |
-|---------|----------|-------------|
-| `/profile` | User basic parameters | Set height, weight, birth date |
-| `/save-report` | Save medical report | Support biochemical and imaging tests |
-| `/radiation` | Radiation management | Record and track radiation exposure |
-| `/surgery` | Surgery history | Record surgery information and implants |
-| `/discharge` | Discharge summary | Save and structure discharge summaries |
-| `/medication` | Medication management | Manage medication plans and records |
-| `/interaction` | Interaction detection | Detect drug interactions |
-| `/allergy` | Allergy history management | Record and manage allergy history |
-| `/query` | Query records | Multi-condition medical data queries |
-| `/consult` | Multi-disciplinary consultation | Comprehensive analysis across 13 specialties |
-| `/specialist` | Single specialist consultation | Consult specific specialty experts |
-
-> 💡 For detailed usage, refer to [Complete User Guide](docs/user-guide.en.md)
-
-## Technical Features
-
-- **Storage Method**: JSON files + filesystem directory structure
-- **Command System**: Claude Code Slash Commands
-- **Expert System**: Multi-specialty Skill definitions + Subagent architecture
-- **Consultation Coordination**: Parallel processing + opinion integration algorithms
-- **Image Recognition**: AI visual analysis
-- **Data Extraction**: Intelligent text recognition and structuring
-- **Radiation Calculation**: Body surface area adjustment + exponential decay model
-
-> 🔧 For more technical details, refer to [Technical Implementation Details](docs/technical-details.md) (Chinese)
-
-## ⚠️ Important Safety Statement
-
-This system strictly follows medical safety principles:
-
-1. **Does not provide specific medication dosages**
-2. **Does not directly prescribe prescription drugs**
-3. **Does not predict life prognosis**
-4. **Does not replace doctor diagnosis**
-
-All analysis reports from this system are for reference only and should not be used as a basis for medical diagnosis. All medical decisions require consultation with professional doctors. In case of emergency, seek immediate medical attention.
-
-> ⚠️ For complete safety principles and usage limitations, refer to [Safety Guidelines Document](docs/safety-guidelines.md) (Chinese)
-
-## 💊 Drug Interaction Database
-
-The system includes intelligent drug interaction detection, supporting drug-drug, drug-disease, drug-dose, and drug-food interaction detection using a five-level severity classification system (A/B/C/D/X).
-
-**Core Features:**
-- 🔍 Automatically detect interactions in current medication combinations
-- 🚨 Severity-graded warnings (A/B/C/D/X)
-- 📋 Provide detailed management recommendations and monitoring indicators
-- 💾 Support custom rules and history records
-
-**Quick Start:**
 ```bash
-# Check interactions for current medications
-/interaction check
-
-# List all interaction rules
-/interaction list
-
-# View absolute contraindication rules
-/interaction list X
+python3 -B - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, 'scripts')
+from lab_query import open_labs
+with open_labs(Path('lab_config.json').resolve()) as labs:
+    result = labs.query(['血沉', 'C-反应蛋白'])
+print(json.dumps(result, ensure_ascii=False, indent=2))
+PY
 ```
 
-> 📖 **Detailed Documentation**: [Drug Interaction Database Complete Guide](docs/drug-interaction-database.md) (Chinese)
->
-> 🩺 **Professional Contributions**: Medical professionals are welcome to help improve the database → [Contribution Guidelines](docs/drug-interaction-database.md#专业人员贡献指南-) (Chinese)
+`details` 每条带原始 `item`，按 `source_path` 取同次返回的 `reports` 核对采样和检查依据。`item_index` 从零开始，只对本次核对的版本有效，不能跨命令沿用。返回前从磁盘复读所引报告。若报告变化、明细缺失或错位，说明路径和受影响范围，停止比较。`history` 仅在相同指标键和标准单位组内按日取首条可比值，不能替代最近一次原值。
 
-## License
+独立使用时，前两条分别查全部明细、每日可比趋势。第三条只核对指定报告，路径相对化验目录。
 
-This project is open-sourced under the [MIT License](LICENSE).
+```bash
+python3 scripts/lab_query.py --config lab_config.json --details 血沉
+python3 scripts/lab_query.py --config lab_config.json --history 血沉
+python3 scripts/lab_query.py --config lab_config.json --report '<source_path>'
+```
 
-**Important Disclaimer**: This system is for personal health management only and should not be used as a basis for medical diagnosis.
+问“上次”时按检查时间选明细，核对同版原项，保留比较符、定性结果和原单位。同日多值先核对采样时间，先后不清就分别列出。同次采样的多份报告只算一次检查。趋势只在同一指标和标准单位内比较，可能缺少最近一次原值。
+
+## 化验变动后同步
+
+1. 先回读记录、图片引用和索引，核对受影响的安排与完成依据。移动报告时先核对复查指定报告和完成来源。普通查询不触发同步。
+2. 新增、更正、移动化验或更新规则后，使用配置指定的离线解释器执行 [lab_sync.py](scripts/lab_sync.py)。以下命令按当前安装路径写出。
+
+```bash
+data/.lab-venv/bin/python scripts/lab_sync.py --workspace-config /home/xdd/assistants/health/config.json
+```
+
+3. 核对差异、引擎版本、报告数和项目数，用 `--report` 回读本次项目，再刷新相关日报与提醒取材。若报告意外缺失，先查明原因。只对确认移除的每份报告追加一次 `--confirm-remove <报告ID>`。
+4. 同步失败时保留已确认的档案与安排，修复问题后从同步继续。未同步或来源已变更时，不使用过期趋势。请勿手改 SQLite。
+
+## 来源
+
+本地档案源自 Claude-Ally-Health，原作者 WellAlly Tech，保留 [MIT 许可](LICENSE)。
